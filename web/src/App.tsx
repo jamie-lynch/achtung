@@ -52,7 +52,7 @@ export const App = ({ room }: { room: string }) => {
         <div className="people">
           <h2>Here now</h2>
           <ul>
-            {people.map((person) => (
+            {[...people].sort((a, b) => Number(b.id === me?.id) - Number(a.id === me?.id)).map((person) => (
               <li key={person.id}>
                 {person.name}
                 {person.id === me?.id && (

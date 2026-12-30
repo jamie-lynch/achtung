@@ -185,6 +185,8 @@ main {
   left: 0;
   width: max-content;
   max-width: min(75%, 420px);
+  /* Pile.tsx turns each one about its centre itself. */
+  transform-origin: 0 0;
 }
 
 .pile .bubble {

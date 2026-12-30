@@ -31,6 +31,16 @@ const checks: Record<string, (a: Page, b: Page, c: Page) => Promise<void>> = {
         return floor - Math.max(...[...pile.children].map((c) => c.getBoundingClientRect().bottom));
       });
     await expect.poll(async () => Math.abs(await gap())).toBeLessThan(12);
+    // Nothing pokes through the walls, whatever angle it came to rest at.
+    const poking = () =>
+      b.locator(".pile").evaluate((pile) => {
+        const walls = pile.getBoundingClientRect();
+        return [...pile.children].filter((c) => {
+          const { left, right, bottom } = c.getBoundingClientRect();
+          return left < walls.left - 6 || right > walls.right + 6 || bottom > walls.bottom + 6;
+        }).length;
+      });
+    await expect.poll(poking).toBe(0);
   },
   "eight-words": async (a) => {
     await say(a, "far too short");
