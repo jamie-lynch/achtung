@@ -1,0 +1,58 @@
+/* The surprises that are purely visual. The room's effect is on .app. */
+
+.bubble {
+  transition: rotate 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+[data-effect="upside-down"] .bubble {
+  rotate: 180deg;
+}
+
+[data-effect="rainbow"] .bubble {
+  color: #210638;
+  animation: rainbow 7s linear infinite;
+}
+
+[data-effect="rainbow"] .bubble b {
+  color: inherit;
+}
+
+/* Neighbours start a colour apart, so the rainbow runs down the page. */
+[data-effect="rainbow"] .bubble:nth-child(7n + 1) { animation-delay: 0s; }
+[data-effect="rainbow"] .bubble:nth-child(7n + 2) { animation-delay: -6s; }
+[data-effect="rainbow"] .bubble:nth-child(7n + 3) { animation-delay: -5s; }
+[data-effect="rainbow"] .bubble:nth-child(7n + 4) { animation-delay: -4s; }
+[data-effect="rainbow"] .bubble:nth-child(7n + 5) { animation-delay: -3s; }
+[data-effect="rainbow"] .bubble:nth-child(7n + 6) { animation-delay: -2s; }
+[data-effect="rainbow"] .bubble:nth-child(7n + 7) { animation-delay: -1s; }
+
+@keyframes rainbow {
+  0%, 100% { background: #ff9c98; }
+  14% { background: #ffbf80; }
+  28% { background: #ffe873; }
+  43% { background: #9be59b; }
+  57% { background: #8fd0ff; }
+  71% { background: #aab4ff; }
+  86% { background: #dfa6ff; }
+}
+
+.bubble.vanishing {
+  animation: vanish linear forwards;
+}
+
+@keyframes vanish {
+  0%, 60% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble,
+  .eight circle {
+    transition: none;
+  }
+
+  /* Each bubble holds its own colour instead of cycling. */
+  [data-effect="rainbow"] .bubble {
+    animation-play-state: paused;
+  }
+}

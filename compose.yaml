@@ -1,0 +1,14 @@
+services:
+  achtung:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      # Force particular surprises, in order, such as "gravity,rainbow".
+      ACHTUNG_EFFECTS: ${ACHTUNG_EFFECTS:-}
+    volumes:
+      - data:/data
+
+volumes:
+  data:

@@ -1,0 +1,17 @@
+# Extra build settings for Claude Code cloud sessions, where outbound traffic
+# goes through a proxy with its own certificate:
+#   docker compose -f compose.yaml -f compose.cloud.yaml up --build
+services:
+  achtung:
+    build:
+      network: host
+      args:
+        - HTTPS_PROXY
+        - HTTP_PROXY
+        - NO_PROXY
+      secrets:
+        - ca
+
+secrets:
+  ca:
+    file: ${ACHTUNG_CA:-/root/.ccr/ca-bundle.crt}
