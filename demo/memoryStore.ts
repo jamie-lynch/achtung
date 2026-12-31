@@ -1,3 +1,4 @@
+import { newId } from "../room/random.ts";
 import type { RoomStore, StoredMessage, StoredRoom } from "../room/store.ts";
 
 /** Keeps one room in memory, so closing the tab forgets it. */
@@ -5,7 +6,7 @@ export class MemoryStore implements RoomStore {
   #messages: StoredMessage[] = [];
 
   loadRoom(name: string): StoredRoom {
-    return { name, seed: crypto.randomUUID(), cycle: 0, step: 0 };
+    return { name, seed: newId(), cycle: 0, step: 0 };
   }
 
   save(messages: StoredMessage[]) {

@@ -37,3 +37,11 @@ test("the button shows all ten surprises, and the cast has something to say in e
   expect(seen.size).toBe(10);
   expect(errors).toEqual([]);
 });
+
+test("it still works over plain HTTP, where browsers hide some of crypto", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Crypto.prototype, "randomUUID", { value: undefined });
+  });
+  await page.goto("/");
+  await expect(page.locator(".bubble")).toHaveCount(5);
+});

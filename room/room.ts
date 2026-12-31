@@ -9,7 +9,7 @@ import {
 import type { Context, Draft, Effect, Followup } from "./effects/effect.ts";
 import { effectFor } from "./effects/index.ts";
 import { randomName } from "./names.ts";
-import { seeded } from "./random.ts";
+import { newId, seeded } from "./random.ts";
 import type { RoomStore, StoredMessage, StoredRoom } from "./store.ts";
 
 export type Member = { person: Person; send(event: ServerEvent): void };
@@ -198,7 +198,7 @@ export class Room {
     now: number,
   ): StoredMessage {
     return {
-      id: crypto.randomUUID(),
+      id: newId(),
       room: this.#room.name,
       kind,
       authorId: author.id,

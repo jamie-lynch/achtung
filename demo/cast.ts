@@ -1,5 +1,5 @@
 import { randomName } from "../room/names.ts";
-import { between, pick, shuffle } from "../room/random.ts";
+import { between, newId, pick, shuffle } from "../room/random.ts";
 import { Room, type Member } from "../room/room.ts";
 import { FRONT_ROOM, type ServerEvent } from "../shared/protocol.ts";
 import { openings, reactions, reliefs, replies, scenes } from "./lines.ts";
@@ -42,7 +42,7 @@ export class Cast {
     const person = () => {
       const name = randomName(taken);
       taken.add(name);
-      return { id: crypto.randomUUID(), name };
+      return { id: newId(), name };
     };
     for (let i = 0; i < CAST_SIZE; i++) {
       const member = { person: person(), send: () => {} };
