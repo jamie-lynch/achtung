@@ -10,8 +10,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -23,17 +23,32 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker compose up --build --wait --wait-timeout 60
       - run: curl --fail http://localhost:8080/
   # Puts the demo on GitHub Pages. Needs the repo to be public and Settings >
   # Pages > Source set to "GitHub Actions".
-  pages:
+  # Building is separate from deploying so that a failed deploy can be re-run
+  # without uploading a second copy, which GitHub Pages rejects.
+  demo:
     needs: test
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && !github.event.repository.private
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:demo
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist-demo
+  pages:
+    needs: demo
+    runs-on: ubuntu-latest
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
@@ -41,15 +56,5 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     concurrency: pages
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run build:demo
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist-demo
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
