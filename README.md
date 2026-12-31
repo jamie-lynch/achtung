@@ -6,6 +6,8 @@ and the count starts again.
 
 **Try it: [acht.jamielynch.co.uk](https://acht.jamielynch.co.uk)**
 
+![The gravity surprise: chat messages have come loose and piled up at the bottom of the room](docs/screenshot.png)
+
 It's a from-scratch rebuild of [acht](https://github.com/jamie-lynch/acht), made for fun.
 
 There are two versions here:
