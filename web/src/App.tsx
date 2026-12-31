@@ -1,40 +1,21 @@
-import { useEffect, useState } from "react";
-import { EIGHT, FRONT_ROOM } from "../../shared/protocol.ts";
+import type { ReactNode } from "react";
+import { EIGHT } from "../../shared/protocol.ts";
 import { Composer } from "./Composer.tsx";
 import { Eight } from "./Eight.tsx";
 import { Log } from "./Log.tsx";
 import { Pile } from "./Pile.tsx";
-import { useRoom } from "./useRoom.ts";
+import type { Connection } from "./view.ts";
 
-const title = (room: string) => {
-  const words = room.replaceAll("-", " ");
-  return words[0]!.toUpperCase() + words.slice(1);
+type AppProps = {
+  title: string;
+  connection: Connection;
+  /** The bottom of the side panel. */
+  children: ReactNode;
 };
 
-const newRoom = () => {
-  const code = crypto.getRandomValues(new Uint32Array(1))[0]!.toString(36);
-  location.assign(`/r/room-${code}`);
-};
-
-export const App = ({ room }: { room: string }) => {
-  const { connected, me, people, entries, state, refused, send } = useRoom(room);
-  const [copied, setCopied] = useState("");
+export const App = ({ title, connection, children }: AppProps) => {
+  const { connected, me, people, entries, state, refused, send } = connection;
   const { count, effect } = state;
-
-  useEffect(() => {
-    document.title = `${title(room)} · Acht`;
-  }, [room]);
-
-  const copyLink = async () => {
-    const url = new URL(room === FRONT_ROOM ? "/" : `/r/${room}`, location.href).href;
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied("Link copied");
-    } catch {
-      setCopied(url);
-    }
-  };
-
   const Entries = effect?.id === "gravity" ? Pile : Log;
 
   return (
@@ -42,7 +23,7 @@ export const App = ({ room }: { room: string }) => {
       <aside>
         <Eight state={state} />
         <div className="status" aria-live="polite">
-          <h1>{effect ? effect.name : title(room)}</h1>
+          <h1>{effect ? effect.name : title}</h1>
           <p>
             {effect
               ? `${effect.rule} ${effect.left} to go.`
@@ -67,15 +48,7 @@ export const App = ({ room }: { room: string }) => {
             ))}
           </ul>
         </div>
-        <div className="rooms">
-          <button className="quiet" onClick={copyLink}>
-            Copy room link
-          </button>
-          <button className="quiet" onClick={newRoom}>
-            New room
-          </button>
-          <span role="status">{copied}</span>
-        </div>
+        <div className="rooms">{children}</div>
       </aside>
       <main>
         <Entries entries={entries} meId={me?.id} />

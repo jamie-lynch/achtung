@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { Context } from "../server/effects/effect.ts";
-import { eightWords } from "../server/effects/eightWords.ts";
-import { guest } from "../server/effects/guest.ts";
-import { effectFor, effects, parseLineup } from "../server/effects/index.ts";
-import { timeSlip } from "../server/effects/timeSlip.ts";
-import { vowelThief } from "../server/effects/vowelThief.ts";
-import { seeded } from "../server/random.ts";
+import type { Context } from "../room/effects/effect.ts";
+import { eightWords } from "../room/effects/eightWords.ts";
+import { guest } from "../room/effects/guest.ts";
+import { effectFor, effects, parseLineup } from "../room/effects/index.ts";
+import { timeSlip } from "../room/effects/timeSlip.ts";
+import { vowelThief } from "../room/effects/vowelThief.ts";
+import { seeded } from "../room/random.ts";
 
 const context = (over: Partial<Context> = {}): Context => ({
   rng: seeded("test"),

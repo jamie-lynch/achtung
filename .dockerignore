@@ -4,3 +4,4 @@ dist
 data
 test-results
 playwright-report
+dist-demo

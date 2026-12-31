@@ -1,10 +1,17 @@
-import { createHash } from "node:crypto";
-
 export type Rng = () => number;
+
+/** FNV-1a with a final scramble, so similar seeds still start far apart. */
+const hash = (text: string) => {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return h ^ (h >>> 16);
+};
 
 /** The same parts always give the same sequence, so any surprise can be replayed. */
 export const seeded = (...parts: (string | number)[]): Rng => {
-  let a = createHash("sha256").update(parts.join("/")).digest().readUInt32LE(0);
+  let a = hash(parts.join("/"));
   return () => {
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);

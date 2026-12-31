@@ -1,33 +1,11 @@
 import { randomBytes, createHash, randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
+import type { RoomStore, StoredMessage, StoredRoom } from "../room/store.ts";
 import type { Person } from "../shared/protocol.ts";
-
-export type Kind = "said" | "followup" | "notice";
-
-export type StoredMessage = {
-  id: string;
-  room: string;
-  kind: Kind;
-  authorId: string;
-  authorName: string;
-  /** What was typed, whatever the room did to it. */
-  original: string;
-  text: string;
-  sentAt: number;
-  shownAt: string | null;
-  /** 0 if everyone could see it. */
-  whispered: number;
-  heardById: string | null;
-  heardByName: string | null;
-  vanishesAt: number | null;
-};
-
-/** `step` runs from 0 to 15: eight calm messages, then eight under a surprise. */
-export type StoredRoom = { name: string; seed: string; cycle: number; step: number };
 
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");
 
-export class Store {
+export class Store implements RoomStore {
   readonly #db: DatabaseSync;
 
   constructor(path: string) {
@@ -119,7 +97,6 @@ export class Store {
     }
   }
 
-  /** The latest messages that haven't vanished, oldest first. */
   recent(room: string, now: number, limit = 88): StoredMessage[] {
     return this.#db
       .prepare(

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { parseLineup } from "../server/effects/index.ts";
-import { Room, type Member } from "../server/room.ts";
+import { parseLineup } from "../room/effects/index.ts";
+import { Room, type Member } from "../room/room.ts";
 import { Store } from "../server/store.ts";
 import type { ChatMessage, Entry, ServerEvent } from "../shared/protocol.ts";
 

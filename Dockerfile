@@ -17,6 +17,7 @@ COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY shared ./shared
+COPY room ./room
 COPY server ./server
 RUN mkdir /data && chown node:node /data
 USER node

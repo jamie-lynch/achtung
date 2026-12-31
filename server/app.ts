@@ -3,8 +3,8 @@ import fastifyStatic from "@fastify/static";
 import fastifyWebsocket from "@fastify/websocket";
 import fastify from "fastify";
 import { isRoomName, type ClientEvent, type ServerEvent } from "../shared/protocol.ts";
-import { randomName } from "./names.ts";
-import { Room, type Member, type RoomOptions } from "./room.ts";
+import { randomName } from "../room/names.ts";
+import { Room, type Member, type RoomOptions } from "../room/room.ts";
 import type { Store } from "./store.ts";
 
 type AppOptions = RoomOptions & { store: Store; webRoot?: string; logger?: boolean };

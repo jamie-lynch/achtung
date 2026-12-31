@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { buildApp } from "./app.ts";
-import { parseLineup } from "./effects/index.ts";
+import { parseLineup } from "../room/effects/index.ts";
 import { Store } from "./store.ts";
 
 const env = process.env;

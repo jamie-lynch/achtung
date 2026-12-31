@@ -12,7 +12,12 @@ const css = (page: Page, property: string) =>
 const checks: Record<string, (a: Page, b: Page, c: Page) => Promise<void>> = {
   "upside-down": async (a) => expect.poll(() => css(a, "rotate")).toBe("180deg"),
   "vowel-thief": async (_, b) => expect(b.locator(".bubble p").last()).toHaveText("pls crry n s thgh nthng hs hppnd"),
-  echo: async (_, b) => expect(b.locator(".bubble")).toHaveCount(await b.locator(".bubble").count() + 1),
+  echo: async (_, b) => {
+    // One message sent since it started, so a second has to be an echo. Counted
+    // from the notice, because older messages may still be vanishing.
+    const since = b.locator('.notice:has-text("Acht! Echo") ~ .bubble');
+    await expect(since).toHaveCount(2);
+  },
   whisper: async (a, b, c) => {
     await expect(a.locator(".bubble").last()).toContainText(/Only .+ heard this/);
     const heard = (p: Page) => p.getByText("Only you heard this").count();
@@ -55,14 +60,14 @@ const checks: Record<string, (a: Page, b: Page, c: Page) => Promise<void>> = {
   rainbow: async (_, b) => expect.poll(() => css(b, "animation-name")).toBe("rainbow"),
 };
 
-test("three people chat until every surprise has gone off", async ({ browser }) => {
+test("three people chat until every surprise has gone off", async ({ browser }, { repeatEachIndex, retry }) => {
   test.setTimeout(120_000);
   const people = await Promise.all([1, 2, 3].map(async () => (await browser.newContext()).newPage()));
   const [a, b, c] = people as [Page, Page, Page];
   const errors: Error[] = [];
   for (const page of people) {
     page.on("pageerror", (e) => errors.push(e));
-    await page.goto("/r/everything");
+    await page.goto(`/r/everything-${repeatEachIndex}-${retry}`);
   }
   for (const page of people) await expect(page.locator(".people li")).toHaveCount(3);
 

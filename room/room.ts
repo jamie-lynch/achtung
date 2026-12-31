@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import {
   EIGHT,
   MAX_LENGTH,
@@ -11,7 +10,7 @@ import type { Context, Draft, Effect, Followup } from "./effects/effect.ts";
 import { effectFor } from "./effects/index.ts";
 import { randomName } from "./names.ts";
 import { seeded } from "./random.ts";
-import type { Store, StoredMessage, StoredRoom } from "./store.ts";
+import type { RoomStore, StoredMessage, StoredRoom } from "./store.ts";
 
 export type Member = { person: Person; send(event: ServerEvent): void };
 
@@ -49,12 +48,12 @@ const viewFor = (m: StoredMessage, viewer: Person, now: number): Entry => {
 export class Room {
   readonly #members = new Set<Member>();
   readonly #sent = new Map<string, number[]>();
-  readonly #timers = new Set<NodeJS.Timeout>();
-  readonly #store: Store;
+  readonly #timers = new Set<ReturnType<typeof setTimeout>>();
+  readonly #store: RoomStore;
   readonly #options: RoomOptions;
   #room: StoredRoom;
 
-  constructor(name: string, store: Store, options: RoomOptions = {}) {
+  constructor(name: string, store: RoomStore, options: RoomOptions = {}) {
     this.#store = store;
     this.#options = options;
     this.#room = store.loadRoom(name);
@@ -142,26 +141,36 @@ export class Room {
     const messages = [this.#compose("said", author, text, draft, now)];
 
     // The eighth message starts a surprise, and the sixteenth ends it.
-    const next = step + 1;
-    this.#room =
-      next === 2 * EIGHT
-        ? { ...this.#room, cycle: cycle + 1, step: 0 }
-        : { ...this.#room, step: next };
-    const started = next === EIGHT ? this.#effect : null;
-    if (started) messages.push(this.#notice(`Acht! ${started.name}. ${started.rule}`, now));
-    if (next === 2 * EIGHT) messages.push(this.#notice("Back to normal.", now));
-
-    this.#store.save(messages, this.#room);
-    messages.forEach((m) => this.#deliver(m));
-    this.#broadcast({ type: "state", state: this.state });
-    if (started?.visitor || (effect?.visitor && !this.#effect)) this.#broadcastPeople();
+    if (step + 1 === 2 * EIGHT) this.#moveTo(cycle + 1, 0, messages);
+    else this.#moveTo(cycle, step + 1, messages);
 
     const followup = this.#effect && effect?.followup?.(context);
     if (followup) this.#schedule(followup, cycle);
   }
 
+  /** Go straight to the next surprise. Only the demo offers this. */
+  skip() {
+    const { cycle } = this.#room;
+    this.#moveTo(this.#effect ? cycle + 1 : cycle, EIGHT);
+  }
+
   close() {
-    this.#timers.forEach(clearTimeout);
+    this.#timers.forEach((timer) => clearTimeout(timer));
+  }
+
+  #moveTo(cycle: number, step: number, messages: StoredMessage[] = []) {
+    const visitor = this.#effect?.visitor;
+    this.#room = { ...this.#room, cycle, step };
+    const effect = this.#effect;
+    const now = Date.now();
+    if (step === EIGHT && effect)
+      messages.push(this.#notice(`Acht! ${effect.name}. ${effect.rule}`, now));
+    if (step === 0) messages.push(this.#notice("Back to normal.", now));
+
+    this.#store.save(messages, this.#room);
+    messages.forEach((m) => this.#deliver(m));
+    this.#broadcast({ type: "state", state: this.state });
+    if (effect?.visitor !== visitor) this.#broadcastPeople();
   }
 
   #refuse(person: Person, text: string, effect: Effect | null): string | undefined {
@@ -189,7 +198,7 @@ export class Room {
     now: number,
   ): StoredMessage {
     return {
-      id: randomUUID(),
+      id: crypto.randomUUID(),
       room: this.#room.name,
       kind,
       authorId: author.id,

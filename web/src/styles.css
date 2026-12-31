@@ -79,14 +79,14 @@ button.quiet {
 aside {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 28px;
+  gap: 20px;
+  padding: 24px 28px;
   overflow-y: auto;
   background: var(--sky);
 }
 
 .eight {
-  width: 130px;
+  width: 116px;
   flex: none;
 }
 
@@ -142,6 +142,16 @@ h2 {
 .rooms span {
   font-size: 14px;
   overflow-wrap: anywhere;
+}
+
+.about {
+  flex: 1 1 200px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.about a {
+  color: var(--purple);
 }
 
 main {
@@ -301,6 +311,24 @@ textarea {
   .rooms {
     grid-column: 1 / -1;
     font-size: 15px;
+  }
+
+  /* The button and the note share a row. */
+  .rooms:has(.about) {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .rooms:has(.about) button {
+    flex: none;
+    padding-inline: 14px;
+  }
+
+  .about {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.35;
   }
 
   .people h2 {
