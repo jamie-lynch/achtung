@@ -4,11 +4,13 @@ A chat room that looks perfectly normal. A counter ticks up with every message,
 and on the eighth, something goes off for the next eight. Then it's back to normal
 and the count starts again.
 
+**Try it: [acht.jamielynch.co.uk](https://acht.jamielynch.co.uk)**
+
 It's a from-scratch rebuild of [acht](https://github.com/jamie-lynch/acht), made for fun.
 
 There are two versions here:
 
-- **The demo** is one room with a scripted cast. It runs entirely in your browser:
+- **[The demo](https://acht.jamielynch.co.uk)** is one room with a scripted cast. It runs entirely in your browser:
   there's no server, and nothing you type goes anywhere.
 - **The full app** is a live chat for real people, which you run yourself.
 
